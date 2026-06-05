@@ -21,12 +21,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Diagnostics {
 
-	private Settings $settings;
-
-	public function __construct( Settings $settings ) {
-		$this->settings = $settings;
-	}
-
 	public function register(): void {
 		add_action( 'admin_notices', array( $this, 'render' ) );
 	}
@@ -66,7 +60,7 @@ final class Diagnostics {
 	 * @return string[]
 	 */
 	private function pages_with_children(): array {
-		$rewrite = new Rewrite( $this->settings );
+		$rewrite = new Rewrite();
 		$titles  = array();
 
 		foreach ( array_keys( $rewrite->opted_in_pages() ) as $page_id ) {
