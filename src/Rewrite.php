@@ -27,11 +27,8 @@ final class Rewrite {
 	public const QUERY_VAR     = 'repejo_id';
 	private const SIGNATURE_KEY = 'repejo_wp_plugin_rules_signature';
 
-	private Settings $settings;
-
-	public function __construct( Settings $settings ) {
-		$this->settings = $settings;
-	}
+	/** Regex fragment matching a single donor-id path segment (alphanumeric). */
+	private const ID_REGEX = '[A-Za-z0-9_-]+';
 
 	public function register(): void {
 		add_action( 'init', array( $this, 'add_rules' ) );
@@ -67,8 +64,7 @@ final class Rewrite {
 	}
 
 	public function add_rules(): void {
-		$pages     = $this->opted_in_pages();
-		$id_regex  = $this->settings->id_regex();
+		$pages = $this->opted_in_pages();
 
 		foreach ( $pages as $id => $path ) {
 			if ( '' === $path ) {
@@ -78,7 +74,7 @@ final class Rewrite {
 			$escaped_path = implode( '/', array_map( 'preg_quote', explode( '/', $path ) ) );
 
 			add_rewrite_rule(
-				'^' . $escaped_path . '/(' . $id_regex . ')/?$',
+				'^' . $escaped_path . '/(' . self::ID_REGEX . ')/?$',
 				'index.php?page_id=' . $id . '&' . self::QUERY_VAR . '=$matches[1]',
 				'top'
 			);

@@ -25,14 +25,11 @@ final class Plugin {
 			dirname( plugin_basename( REPEJO_WP_PLUGIN_FILE ) ) . '/languages'
 		);
 
-		$settings = new Settings();
-
-		( new Rewrite( $settings ) )->register();
+		( new Rewrite() )->register();
 		( new PageSettings() )->register();
 		( new Canonical() )->register();
-		( new MetaTag( $settings ) )->register();
-		$settings->register();
-		( new Diagnostics( $settings ) )->register();
+		( new MetaTag() )->register();
+		( new Diagnostics() )->register();
 		( new Updater() )->register();
 	}
 }

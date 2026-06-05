@@ -19,8 +19,6 @@ checkout** – det gör två saker:
    <meta name="repejo-telemarketing-id" content="abc-123" />
    ```
 
-Den gamla `?rp_hrid=`-länken fortsätter fungera parallellt.
-
 ---
 
 ## Installation (steg för steg)
@@ -76,10 +74,6 @@ Det här steget glöms lätt bort, och då fungerar inte de fina länkarna.
 Du behöver **inte** lägga in något block eller någon kod – er befintliga
 Repejo-komponent ligger kvar precis som tidigare.
 
-> **Avancerat (oftast inget du behöver röra):** Under **Inställningar →
-> Repejo** kan namnet på `<meta>`-taggen ändras. Standard är
-> `repejo-telemarketing-id` och fungerar direkt om er komponent läser det namnet.
-
 ### Steg 5 – Testa att det fungerar
 
 Öppna i webbläsaren (byt ut `<sidan>` mot sidans adress, t.ex. `signera`):
@@ -100,10 +94,6 @@ Kontrollera två saker:
    <meta name="repejo-telemarketing-id" content="test-123" />
    ```
 
-Testa gärna även den gamla formen
-`https://din-sajt.se/<sidan>?rp_hrid=test-123` – meta-taggen ska finnas där
-också.
-
 ---
 
 ## Om något inte stämmer
@@ -115,7 +105,7 @@ något saknas. De vanligaste sakerna:
 | --- | --- |
 | **"Sidan kunde inte hittas" / 404** på `.../test-123` | Steg 3 är inte gjort, eller gjordes innan tillägget aktiverades. Gå till **Inställningar → Permalänkar** och klicka **Spara ändringar** igen. |
 | Adressen **hoppar tillbaka** och tar bort `test-123` | Sidan är inte ibockad i Steg 4. Öppna sidan, bocka i **"Aktivera Repejo-länkformat för denna sida"** och spara. |
-| `<meta>`-taggen finns men **komponenten hittar inte id:t** | Meta-namnet matchar inte vad komponenten letar efter. Stäm av namnet under **Inställningar → Repejo** med er Repejo-kontakt. |
+| `<meta>`-taggen finns men **komponenten hittar inte id:t** | Komponenten letar efter ett annat meta-namn än `repejo-telemarketing-id`. Stäm av med er Repejo-kontakt. |
 | Röd ruta: **"Permalänkar står på Enkel"** | Gå till **Inställningar → Permalänkar**, välj ett annat alternativ än **"Enkel"** (t.ex. "Inläggsnamn") och spara. De fina länkarna kräver detta. |
 | Varning om att en sida har **undersidor som kan döljas** | Sidan du aktiverat har undersidor som kan krocka med länkformatet. Hör av dig till oss så hjälper vi er välja rätt inställning. |
 
@@ -132,8 +122,7 @@ zip igen.
 
 ## Kontrakt mot er komponent (för utvecklare)
 
-När en aktiverad sida öppnas med ett id (antingen `/<sida>/<id>` eller den
-äldre `/<sida>?rp_hrid=<id>`) injiceras exakt:
+När en aktiverad sida öppnas med ett id (`/<sida>/<id>`) injiceras exakt:
 
 ```html
 <meta name="repejo-telemarketing-id" content="<id>" />
@@ -147,9 +136,8 @@ const id = document
   ?.getAttribute('content') || null;
 ```
 
-- `name` är konfigurerbart (**Inställningar → Repejo** → *Meta-namn*).
-  Standard: `repejo-telemarketing-id`.
-- Tillåtna tecken i `<id>` styrs av ett regex (standard `[A-Za-z0-9_-]+`).
+- `name` är fast: `repejo-telemarketing-id`.
+- Tillåtna tecken i `<id>` är alfanumeriska samt `-` och `_` (`[A-Za-z0-9_-]+`).
 - Saknas id renderas ingen meta-tagg alls.
 
 ## Hur det fungerar
@@ -159,9 +147,8 @@ const id = document
 | `Rewrite` | En rewrite-regel per **markerad** sida: `^<sökväg>/(<id>)/?$` → sidan + query-var `repejo_id`. Self-healing flush när regeluppsättningen ändras (även vid import/WP‑CLI). Aldrig flush på varje request. |
 | `PageSettings` | Per-sida-kryssrutan i sidredigeraren. |
 | `Canonical` | Hindrar WordPress kanoniska redirect från att kapa bort `id`:t — endast när vår query-var matchat. |
-| `MetaTag` | Injicerar `<meta name="…" content="<id>">` i `<head>`. Faller tillbaka till den äldre frågeparametern så komponenten har en enda källa. Renderar ingen checkout. |
+| `MetaTag` | Injicerar `<meta name="repejo-telemarketing-id" content="<id>">` i `<head>`. Renderar ingen checkout. |
 | `Diagnostics` | Synliga wp-admin-notiser för de klassiska tysta felen. |
-| `Settings` | Meta-namn, äldre frågeparameter (`rp_hrid`), tillåtna tecken i id (regex). |
 | `Updater` | Ett-klicks-uppdatering i wp-admin via GitHub Releases. |
 
 ## Utveckling

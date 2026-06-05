@@ -11,7 +11,6 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-delete_option( 'repejo_wp_plugin_settings' );
 delete_option( 'repejo_wp_plugin_rules_signature' );
 delete_option( 'repejo_wp_plugin_needs_flush' );
 
